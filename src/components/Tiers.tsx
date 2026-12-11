@@ -22,6 +22,15 @@ export default function Tiers() {
   const [cryptoEmail, setCryptoEmail] = useState("");
   const [cryptoName, setCryptoName] = useState("");
   const [cryptoError, setCryptoError] = useState("");
+  const [briefingOpen, setBriefingOpen] = useState(false);
+  const [briefingName, setBriefingName] = useState("");
+  const [briefingEmail, setBriefingEmail] = useState("");
+  const [briefingTelegram, setBriefingTelegram] = useState("");
+  const [briefingAmount, setBriefingAmount] = useState(String(c.links.briefingMinAmount || 1000));
+  const [briefingComment, setBriefingComment] = useState("");
+  const [briefingError, setBriefingError] = useState("");
+  const [briefingSending, setBriefingSending] = useState(false);
+  const [briefingSent, setBriefingSent] = useState(false);
   const [error, setError] = useState("");
   const [testComplete, setTestComplete] = useState(false);
   const [testReference, setTestReference] = useState("");
@@ -36,20 +45,20 @@ export default function Tiers() {
     : "";
 
   useEffect(() => {
-    document.body.style.overflow = open || cryptoOpen ? "hidden" : "";
+    document.body.style.overflow = open || cryptoOpen || briefingOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [open, cryptoOpen]);
+  }, [open, cryptoOpen, briefingOpen]);
 
   useEffect(() => {
-    if (!open && !cryptoOpen) return;
+    if (!open && !cryptoOpen && !briefingOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { setOpen(false); setCryptoOpen(false); }
+      if (e.key === "Escape") { setOpen(false); setCryptoOpen(false); setBriefingOpen(false); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, cryptoOpen]);
+  }, [open, cryptoOpen, briefingOpen]);
 
   const wallets = [
     { label: "USDT · TRC20", address: c.links.wallets.usdtTrc20 },
@@ -72,6 +81,31 @@ export default function Tiers() {
       setCryptoError("Notification sent. Payment is not verified automatically.");
     } catch (e) {
       setCryptoError(e instanceof Error ? e.message : "Could not send notification.");
+    }
+  };
+
+  const submitBriefing = async () => {
+    const minimum = Number(c.links.briefingMinAmount) || 1000;
+    const amount = Number(briefingAmount);
+    if (!briefingName.trim()) { setBriefingError("Please enter your name."); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(briefingEmail.trim())) { setBriefingError("Please enter a valid email address."); return; }
+    if (!Number.isFinite(amount) || amount < minimum) { setBriefingError(`Minimum planned contribution is $${minimum.toLocaleString("en-US")}.`); return; }
+    setBriefingSending(true);
+    setBriefingError("");
+    try {
+      await sendTelegramNotification({
+        type: "briefing",
+        name: briefingName.trim(),
+        email: briefingEmail.trim(),
+        telegram: briefingTelegram.trim(),
+        amount,
+        comment: briefingComment.trim()
+      });
+      setBriefingSent(true);
+    } catch (e) {
+      setBriefingError(e instanceof Error ? e.message : "Could not send request.");
+    } finally {
+      setBriefingSending(false);
     }
   };
 
@@ -233,7 +267,7 @@ export default function Tiers() {
                 <Editable path="tiers.vip.name" ph="VIP tier name" />
               </h3>
 
-              <p className="mt-5 font-mono text-[1.75rem] leading-none text-teal tnum">$1,000+</p>
+              <p className="mt-5 font-mono text-[1.75rem] leading-none text-teal tnum">${(c.links.briefingMinAmount || 1000).toLocaleString("en-US")}+</p>
               <p className="label mt-3 text-mute/60">
                 <Editable path="tiers.vip.note" ph="Minimum note" />
               </p>
@@ -242,26 +276,14 @@ export default function Tiers() {
                 <Editable path="tiers.vip.desc" as="span" multiline ph="VIP description" />
               </p>
 
-              <div className="mt-8 flex flex-col gap-3 pt-2">
-                <a
-                  href={
-                    c.links.briefing.trim() ||
-                    c.links.telegram.trim() ||
-                    (c.links.email.trim()
-                      ? `mailto:${c.links.email}?subject=Private%20Briefing`
-                      : "mailto:")
-                  }
-                  target={
-                    (c.links.briefing.trim() || c.links.telegram.trim()).startsWith("http")
-                      ? "_blank"
-                      : undefined
-                  }
-                  rel="noopener noreferrer"
+                      <button
+                  type="button"
+                  onClick={() => { setBriefingError(""); setBriefingSent(false); setBriefingOpen(true); }}
                   className="group inline-flex items-center justify-between gap-3 border border-teal/70 px-6 py-4 font-mono text-[0.75rem] font-medium tracking-[0.14em] text-teal uppercase transition-colors duration-300 hover:bg-teal hover:text-ink"
                 >
                   Request Private Briefing
                   <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                </a>
+                </button>
                 {c.links.email && (
                   <a
                     href={`mailto:${c.links.email}?subject=Founding%20Patron%20Briefing`}
@@ -275,6 +297,61 @@ export default function Tiers() {
           </Reveal>
         </div>
       </div>
+
+      {/* ---------- Private Research Briefing modal ---------- */}
+      {briefingOpen && (
+        <div className="fixed inset-0 z-[70] flex items-end justify-center p-4 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label="Private Research Briefing">
+          <button type="button" className="absolute inset-0 bg-ink/85 backdrop-blur-[2px]" aria-label="Close briefing dialog" onClick={() => setBriefingOpen(false)} />
+          <div className="fade-up plate-solid relative max-h-[90vh] w-full max-w-xl overflow-y-auto p-6 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)] md:p-8">
+            <div className="flex items-start justify-between gap-5">
+              <div>
+                <span className="label text-teal">Private · By request</span>
+                <h3 className="mt-3 font-display text-3xl font-medium tracking-[-0.03em] text-fog">Private Research Briefing</h3>
+                <p className="mt-2 text-sm leading-relaxed text-mute">Submit your details to request a private briefing.</p>
+              </div>
+              <button type="button" onClick={() => setBriefingOpen(false)} aria-label="Close" className="label-sm text-mute hover:text-fog">✕</button>
+            </div>
+
+            {briefingSent ? (
+              <div className="mt-7 border-t border-line pt-6">
+                <p className="label text-teal">Request submitted</p>
+                <p className="mt-3 text-sm leading-relaxed text-fog">Thank you. Your Private Research Briefing request has been sent.</p>
+                <button type="button" onClick={() => setBriefingOpen(false)} className="mt-7 w-full bg-teal px-6 py-4 font-mono text-xs font-medium tracking-[0.14em] text-ink uppercase hover:bg-fog">Close</button>
+              </div>
+            ) : (
+              <form className="mt-7 grid gap-4 border-t border-line pt-6" onSubmit={(e) => { e.preventDefault(); void submitBriefing(); }}>
+                <label className="block">
+                  <span className="label-sm text-mute">Name *</span>
+                  <input required type="text" value={briefingName} onChange={(e) => { setBriefingName(e.target.value); setBriefingError(""); }} placeholder="Your full name" className="mt-2 w-full border border-line bg-ink/50 px-4 py-3 text-sm text-fog outline-none placeholder:text-mute/40 focus:border-teal" />
+                </label>
+                <label className="block">
+                  <span className="label-sm text-mute">Email *</span>
+                  <input required type="email" value={briefingEmail} onChange={(e) => { setBriefingEmail(e.target.value); setBriefingError(""); }} placeholder="you@example.com" className="mt-2 w-full border border-line bg-ink/50 px-4 py-3 text-sm text-fog outline-none placeholder:text-mute/40 focus:border-teal" />
+                </label>
+                <label className="block">
+                  <span className="label-sm text-mute">Telegram username (optional)</span>
+                  <input type="text" value={briefingTelegram} onChange={(e) => setBriefingTelegram(e.target.value)} placeholder="@username" className="mt-2 w-full border border-line bg-ink/50 px-4 py-3 text-sm text-fog outline-none placeholder:text-mute/40 focus:border-teal" />
+                </label>
+                <label className="block">
+                  <span className="label-sm text-mute">Planned contribution (USD) *</span>
+                  <input required type="number" min={Number(c.links.briefingMinAmount) || 1000} step="1" value={briefingAmount} onChange={(e) => { setBriefingAmount(e.target.value); setBriefingError(""); }} className="mt-2 w-full border border-line bg-ink/50 px-4 py-3 text-sm text-fog outline-none focus:border-teal" />
+                  <span className="mt-2 block text-xs text-mute/60">Minimum: ${(Number(c.links.briefingMinAmount) || 1000).toLocaleString("en-US")} USD</span>
+                </label>
+                <label className="block">
+                  <span className="label-sm text-mute">Comment (optional)</span>
+                  <textarea rows={4} value={briefingComment} onChange={(e) => setBriefingComment(e.target.value)} placeholder="Anything you would like us to know..." className="mt-2 w-full resize-y border border-line bg-ink/50 px-4 py-3 text-sm text-fog outline-none placeholder:text-mute/40 focus:border-teal" />
+                </label>
+                <p className="min-h-5 text-xs text-[#e2a0a0]" role="status">{briefingError}</p>
+                <button type="submit" disabled={briefingSending} className="flex w-full items-center justify-between gap-3 bg-teal px-6 py-4 font-mono text-xs font-medium tracking-[0.14em] text-ink uppercase transition-colors hover:bg-fog disabled:cursor-wait disabled:opacity-50">
+                  {briefingSending ? "Submitting..." : "Submit Briefing Request"}
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+                <p className="text-xs leading-relaxed text-mute/50">Submitting this request does not make a payment.</p>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* ---------- crypto contribution modal ---------- */}
       {cryptoOpen && (

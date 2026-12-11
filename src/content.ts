@@ -7,7 +7,7 @@ export type Block = { h?: string; p: string };
 
 export type Content = {
   org: { name: string; short: string; tagline: string; domain: string };
-  links: { payment: string; telegram: string; email: string; briefing: string; wallets: { usdtTrc20: string; usdtErc20: string; btc: string; eth: string } };
+  links: { payment: string; telegram: string; email: string; briefing: string; briefingMinAmount: number; wallets: { usdtTrc20: string; usdtErc20: string; btc: string; eth: string } };
   hero: {
     eyebrow: string;
     title1: string;
@@ -46,6 +46,7 @@ export const defaultContent: Content = {
     telegram: "",
     email: "",
     briefing: "",
+    briefingMinAmount: 1000,
     wallets: { usdtTrc20: "", usdtErc20: "", btc: "", eth: "" },
   },
   hero: {
