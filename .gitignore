@@ -1,0 +1,14 @@
+# Dependencies and build output
+node_modules/
+dist/
+*.local
+
+# Environment files: configure these in the hosting provider instead
+.env
+.env.*
+!.env.example
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/

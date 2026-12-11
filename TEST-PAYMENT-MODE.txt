@@ -1,0 +1,11 @@
+TEST PAYMENT MODE
+
+The Early Access checkout currently runs as a local demo because no payment provider URL is configured.
+
+When a visitor selects an amount and clicks the main checkout button, the confirmation dialog offers:
+  - TEST MODE · NO REAL PAYMENT
+  - Simulate test payment
+
+Clicking the simulation button displays a demo confirmation and a DEMO reference. It does NOT contact a payment processor, collect card details, create an order, or charge money.
+
+To enable real payments, configure a trusted provider checkout URL in src/content.ts at links.payment. The URL may include {amount} and {currency} placeholders if the provider supports amount-prefilled checkout URLs. Do not put secret API keys in frontend code.

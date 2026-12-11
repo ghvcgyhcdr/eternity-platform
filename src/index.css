@@ -1,0 +1,237 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #101214;
+  --color-panel: #171b1f;
+  --color-fog: #f4f5f6;
+  --color-mute: #a0a7ae;
+  --color-teal: #48c9b8;
+  --color-ice: #7fa6ff;
+  --color-line: rgba(244, 245, 246, 0.1);
+
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    background-color: #101214;
+    color: #f4f5f6;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: rgba(72, 201, 184, 0.3);
+    color: #f4f5f6;
+  }
+
+  :focus-visible {
+    outline: 2px solid #48c9b8;
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* ---------- laboratory record primitives ---------- */
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.label-sm {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  line-height: 1.4;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.plate {
+  background-color: rgba(23, 27, 31, 0.72);
+  border: 1px solid rgba(244, 245, 246, 0.1);
+}
+
+.plate-solid {
+  background-color: #171b1f;
+  border: 1px solid rgba(244, 245, 246, 0.1);
+}
+
+/* hairline scientific grid */
+.grid-lines {
+  background-image:
+    repeating-linear-gradient(to right, rgba(244, 245, 246, 0.045) 0 1px, transparent 1px 96px),
+    repeating-linear-gradient(to bottom, rgba(244, 245, 246, 0.045) 0 1px, transparent 1px 96px);
+  -webkit-mask-image: radial-gradient(120% 90% at 50% 40%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(120% 90% at 50% 40%, #000 30%, transparent 100%);
+}
+
+.hero-scrim {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(16, 18, 20, 0.72) 0%,
+      rgba(16, 18, 20, 0.6) 45%,
+      rgba(16, 18, 20, 0.97) 100%
+    ),
+    linear-gradient(90deg, rgba(16, 18, 20, 0.9) 0%, rgba(16, 18, 20, 0.35) 60%, rgba(16, 18, 20, 0.6) 100%);
+}
+
+@media (min-width: 768px) {
+  .hero-scrim {
+    background:
+      linear-gradient(
+        90deg,
+        #101214 0%,
+        rgba(16, 18, 20, 0.94) 30%,
+        rgba(16, 18, 20, 0.42) 66%,
+        rgba(16, 18, 20, 0.72) 100%
+      ),
+      linear-gradient(180deg, rgba(16, 18, 20, 0.55) 0%, rgba(16, 18, 20, 0) 35%, rgba(16, 18, 20, 0.85) 100%);
+  }
+}
+
+/* ---------- motion: instruments settling ---------- */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.trace path.trace-line {
+  stroke-dasharray: 3600;
+  stroke-dashoffset: 3600;
+  animation: trace-draw 2.6s cubic-bezier(0.4, 0, 0.2, 1) 0.35s forwards;
+}
+
+@keyframes trace-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.fade-up {
+  opacity: 0;
+  transform: translateY(18px);
+  animation: fade-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+@keyframes fade-up {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- accordion ---------- */
+
+.acc-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.acc-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+.acc-panel > div {
+  overflow: hidden;
+}
+
+/* ---------- editable text primitives (inactive in public build) ---------- */
+
+.editable {
+  outline: none;
+  border-radius: 2px;
+}
+
+.edit-mode .editable {
+  box-shadow: inset 0 0 0 1px rgba(72, 201, 184, 0.35);
+  background-color: rgba(72, 201, 184, 0.05);
+  cursor: text;
+}
+
+.edit-mode .editable:hover {
+  background-color: rgba(72, 201, 184, 0.1);
+}
+
+.edit-mode .editable:focus {
+  background-color: rgba(72, 201, 184, 0.12);
+  box-shadow: inset 0 0 0 1px #48c9b8;
+}
+
+.editable:empty::before {
+  content: attr(data-ph);
+  color: rgba(160, 167, 174, 0.6);
+}
+
+/* ---------- misc ---------- */
+
+.link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  transition: background-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.link-underline:hover {
+  background-size: 100% 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal,
+  .fade-up {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+  .trace path.trace-line {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .acc-panel {
+    transition: none;
+  }
+}
