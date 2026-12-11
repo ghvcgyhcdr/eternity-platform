@@ -293,8 +293,7 @@ export default function Tiers() {
                   </a>
                 )}
               </div>
-            </div>
-          </Reveal>
+            </Reveal>
         </div>
       </div>
 
