@@ -63,7 +63,7 @@ export default function Tiers() {
       setCryptoError("Please enter the name for the registry.");
       return;
     }
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(cryptoEmail.trim())) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cryptoEmail.trim())) {
       setCryptoError("Please enter a valid email address.");
       return;
     }
