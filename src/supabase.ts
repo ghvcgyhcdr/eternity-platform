@@ -52,3 +52,18 @@ export async function uploadAsset(file: File): Promise<string> {
   if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.message || 'Не удалось загрузить файл. Проверьте Storage policies.'); }
   return `${URL}/storage/v1/object/public/site-assets/${path}`;
 }
+
+export async function sendTelegramNotification(payload: { name: string; email: string }) {
+  if (!supabaseConfigured) throw new Error('Supabase не настроен.');
+  const r = await fetch(`${URL}/functions/v1/telegram-notify`, {
+    method: 'POST',
+    headers: {
+      apikey: KEY || '',
+      Authorization: `Bearer ${KEY || ''}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(payload)
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Не удалось отправить уведомление.');
+}

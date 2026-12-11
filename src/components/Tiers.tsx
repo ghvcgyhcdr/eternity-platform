@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import patronImg from "../assets/patron.jpg";
 import { ArrowRight, Editable, Reveal, SectionHead, useContent } from "./ui";
+import { sendTelegramNotification } from "../supabase";
 
 const AMOUNTS = ["5", "15", "50", "100"];
 
@@ -57,33 +58,21 @@ export default function Tiers() {
     { label: "ETH", address: c.links.wallets.eth },
   ];
 
-  const confirmCryptoTransfer = () => {
-    if (!cryptoEmail.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cryptoEmail)) {
-      setCryptoError("Please enter a valid email address.");
-      return;
-    }
+  const confirmCryptoTransfer = async () => {
     if (!cryptoName.trim()) {
       setCryptoError("Please enter the name for the registry.");
       return;
     }
-    if (!c.links.email.trim() && !c.links.telegram.trim()) {
-      setCryptoError("The site owner has not configured an email or Telegram destination yet.");
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(cryptoEmail.trim())) {
+      setCryptoError("Please enter a valid email address.");
       return;
     }
-    const message = [
-      "New crypto transfer confirmation — The Eternity Registry",
-      `Name / Heir: ${cryptoName.trim()}`,
-      `Email: ${cryptoEmail.trim()}`,
-      `Contribution: Early Access`,
-      "Please verify the transfer on-chain.",
-    ].join("\n");
-    if (c.links.email.trim()) {
-      window.location.href = `mailto:${c.links.email.trim()}?subject=${encodeURIComponent("Crypto transfer confirmation · Eternity Registry")}&body=${encodeURIComponent(message)}`;
-    } else {
-      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(c.links.telegram.trim())}&text=${encodeURIComponent(message)}`;
-      window.open(shareUrl, "_blank", "noopener,noreferrer");
+    try {
+      await sendTelegramNotification({ name: cryptoName.trim(), email: cryptoEmail.trim() });
+      setCryptoError("Notification sent. Payment is not verified automatically.");
+    } catch (e) {
+      setCryptoError(e instanceof Error ? e.message : "Could not send notification.");
     }
-    setCryptoError("");
   };
 
   const confirm = () => {
