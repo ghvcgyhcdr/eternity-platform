@@ -67,3 +67,29 @@ export async function sendTelegramNotification(payload: { name: string; email: s
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || 'Не удалось отправить уведомление.');
 }
+
+export async function telegramAdminRequest(payload: {
+  action: 'status' | 'save' | 'test';
+  bot_token?: string;
+  chat_id?: string;
+  enabled?: boolean;
+}) {
+  const session = getSession();
+  if (!supabaseConfigured || !session?.access_token) {
+    throw new Error('Сначала войдите в админ-панель.');
+  }
+
+  const r = await fetch(`${URL}/functions/v1/telegram-admin`, {
+    method: 'POST',
+    headers: {
+      apikey: KEY || '',
+      Authorization: `Bearer ${session.access_token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || 'Ошибка управления Telegram-ботом.');
+  return data;
+}
